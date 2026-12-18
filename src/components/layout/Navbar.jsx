@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, Phone, X } from "lucide-react";
@@ -39,7 +39,7 @@ function playMenuSound(type = "open") {
 
     source.start(ctx.currentTime);
     source.stop(ctx.currentTime + 0.25);
-  } catch (_) {
+  } catch {
     // Navigateur sans AudioContext : silence
   }
 }
@@ -68,6 +68,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [logoClicks, setLogoClicks] = useState(0);
+  const logoClickResetRef = useRef(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -75,16 +76,50 @@ export function Navbar() {
   const isTransparent = !scrolled && isHome;
 
   const handleLogoClick = useCallback(() => {
-    setLogoClicks((prev) => {
-      const next = prev + 1;
-      if (next >= 5) {
-        setTimeout(() => {
-          navigate("/admin/login");
-        }, 100);
-        return 0;
+    const isTouch = window.matchMedia?.("(pointer: coarse)").matches;
+    if (!isTouch) {
+      navigate("/");
+      return;
+    }
+
+    const nextClicks = logoClicks + 1;
+    if (logoClickResetRef.current) clearTimeout(logoClickResetRef.current);
+
+    if (nextClicks >= 5) {
+      setLogoClicks(0);
+      navigate("/admin/login");
+      return;
+    }
+
+    setLogoClicks(nextClicks);
+    navigate("/");
+    logoClickResetRef.current = setTimeout(() => setLogoClicks(0), 1500);
+  }, [logoClicks, navigate]);
+
+  useEffect(() => {
+    const handleAdminShortcut = (event) => {
+      const target = event.target;
+      const isEditing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.matches("input, textarea, select"));
+
+      if (
+        event.ctrlKey &&
+        event.shiftKey &&
+        event.key.toLowerCase() === "l" &&
+        !isEditing
+      ) {
+        event.preventDefault();
+        navigate("/admin/login");
       }
-      return next;
-    });
+    };
+
+    window.addEventListener("keydown", handleAdminShortcut);
+    return () => {
+      window.removeEventListener("keydown", handleAdminShortcut);
+      if (logoClickResetRef.current) clearTimeout(logoClickResetRef.current);
+    };
   }, [navigate]);
 
   // FIX 1 — Fermeture automatique au changement de route

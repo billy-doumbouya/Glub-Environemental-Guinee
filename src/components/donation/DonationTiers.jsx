@@ -78,8 +78,8 @@ export function DonationTiers({ selectedTier, isCustom, onSelectTier, onCustom, 
               <input
                 {...register('customAmount', { valueAsNumber: true })}
                 type="number"
-                placeholder="Ex: 75 000"
-                min={10000}
+                placeholder="Ex: 2 000"
+                min={1}
                 className={`w-full px-4 py-3 pr-16 rounded-xl border text-sm outline-none transition-all focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
                   customAmountError
                     ? 'border-red-300 bg-red-50'
@@ -87,13 +87,13 @@ export function DonationTiers({ selectedTier, isCustom, onSelectTier, onCustom, 
                 }`}
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400">
-                GNF
+                XOF
               </span>
             </div>
             {customAmountError && (
               <p className="text-red-500 text-xs mt-1">{customAmountError}</p>
             )}
-            <p className="text-[10px] text-gray-400 mt-1">Minimum : 10 000 GNF</p>
+            <p className="text-[10px] text-gray-400 mt-1">Montant entier en XOF</p>
           </motion.div>
         )}
       </div>

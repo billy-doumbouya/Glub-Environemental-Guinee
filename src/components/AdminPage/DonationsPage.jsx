@@ -16,14 +16,22 @@ import { DashboardLayout } from "../../layouts/DashboardLayout";
 
 const STATUS_LABEL = {
   pending: "En attente",
+  processing: "En cours",
   completed: "Confirmé",
   failed: "Échoué",
+  cancelled: "Annulé",
+  expired: "Expiré",
+  refunded: "Remboursé",
 };
 
 const STATUS_COLOR = {
   pending: "amber",
+  processing: "amber",
   completed: "green",
   failed: "red",
+  cancelled: "red",
+  expired: "red",
+  refunded: "amber",
 };
 
 export default function DonationsPage() {
@@ -49,7 +57,7 @@ export default function DonationsPage() {
 
   const unreadCount = donations.filter((d) => !d.isRead).length;
   const totalAmount = donations
-    .filter((d) => d.status === "completed")
+    .filter((d) => d.status === "completed" && d.currency === "XOF")
     .reduce((sum, d) => sum + d.amount, 0);
 
   const markRead = async (id) => {
@@ -86,7 +94,7 @@ export default function DonationsPage() {
               <i className="ti ti-coin" aria-hidden="true" /> Dons
             </span>
           }
-          subtitle={`${donations.length} don(s) — ${unreadCount} non lu(s) — ${totalAmount.toLocaleString("fr-FR")} GNF confirmés`}
+          subtitle={`${donations.length} don(s) — ${unreadCount} non lu(s) — ${totalAmount.toLocaleString("fr-FR")} XOF confirmés`}
         />
 
         {loading ? (
@@ -145,7 +153,7 @@ export default function DonationsPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold text-gray-900">
-                      {d.amount.toLocaleString("fr-FR")} GNF
+                      {d.amount.toLocaleString("fr-FR")} {d.currency || "GNF"}
                     </td>
                     <td className="px-4 py-3 text-[13px] text-gray-700">
                       {new Date(d.createdAt).toLocaleDateString("fr-FR", {

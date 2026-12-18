@@ -1,5 +1,8 @@
 // src/components/donation/DonationForm.jsx
-import { User, Mail, Phone, XCircle } from 'lucide-react'
+import { User, Mail, XCircle } from 'lucide-react'
+import { Controller } from 'react-hook-form'
+import { PhoneInput } from 'react-international-phone'
+import 'react-international-phone/style.css'
 
 function Field({ label, error, icon: Icon, children, required }) {
   return (
@@ -34,11 +37,9 @@ const inputClass = (hasIcon, hasError) =>
       : 'border-gray-200 bg-white focus:border-green-500'
   }`
 
-export function DonationForm({ register, errors }) {
+export function DonationForm({ register, control, errors, countryCode, onCountryChange }) {
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold text-gray-700">Vos coordonnées</p>
-
       <Field label="Nom complet" error={errors.donorName?.message} icon={User} required>
         <input
           {...register('donorName')}
@@ -58,19 +59,31 @@ export function DonationForm({ register, errors }) {
       </Field>
 
       <Field
-        label="Numéro Mobile Money"
+        label="Téléphone (facultatif)"
         error={errors.phone?.message}
-        icon={Phone}
-        required
       >
-        <input
-          {...register('phone')}
-          type="tel"
-          placeholder="Ex: 612 41 34 24"
-          className={inputClass(true, !!errors.phone)}
+        <Controller
+          name="phone"
+          control={control}
+          render={({ field }) => (
+            <PhoneInput
+              key={countryCode}
+              defaultCountry="gn"
+              value={field.value || ""}
+              onChange={(phone, meta) => {
+                field.onChange(phone)
+                onCountryChange(meta.country.iso2.toUpperCase())
+              }}
+              inputProps={{ autoComplete: "tel" }}
+              inputClassName={inputClass(false, !!errors.phone)}
+              className={`phone-input-wrapper ${errors.phone ? "phone-input-error" : ""}`}
+              placeholder="Numéro (facultatif)"
+            />
+          )}
         />
-        <p className="text-[10px] text-gray-400 mt-1">
-          Orange Money ou MTN Mobile Money — numéro guinéen
+        <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+          Choisissez votre pays dans le sélecteur. Le numéro reste facultatif et
+          sert uniquement si C.E.G doit vous recontacter.
         </p>
       </Field>
     </div>

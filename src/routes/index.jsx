@@ -15,6 +15,9 @@ import ContactPage from "../pages/ContactPage";
 import PartnersPublicPage from "../pages/PartnersPage";
 import GalleryPublicPage from "../pages/GalleryPage";
 import DomainsPublicPage from "../pages/DomainsPage";
+import DonatePage from "../pages/DonatePage";
+import DonationSuccessPage from "../pages/DonationSuccessPage";
+import DonationFailPage from "../pages/DonationFailPage";
 
 // Admin pages
 import AdminDashboardPage from "../components/AdminPage/DashboardPage";
@@ -220,6 +223,18 @@ export const router = createBrowserRouter([
   {
     path: "/domaines",
     element: <DomainsPublicPage />,
+  },
+  {
+    path: "/don",
+    element: <DonatePage />,
+  },
+  {
+    path: "/don/succes",
+    element: <DonationSuccessPage />,
+  },
+  {
+    path: "/don/echec",
+    element: <DonationFailPage />,
   },
 
   // ─── Fallback ──────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 // src/pages/LoginPage.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Eye, EyeOff, Shield, ArrowRight } from "lucide-react";
@@ -9,9 +9,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [logoClicks, setLogoClicks] = useState(0);
-  const { login, isAdmin, loading: authLoading } = useAuth();
+  const { login, isAdmin, loading: authLoading, checkSession } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
 
   if (!authLoading && isAdmin) {
     return <Navigate to="/admin/dashboard" replace />;
@@ -29,17 +32,6 @@ export default function LoginPage() {
       toast.error(err.response?.data?.message || "Mot de passe incorrect");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLogoClick = () => {
-    const newClicks = logoClicks + 1;
-    setLogoClicks(newClicks);
-
-    if (newClicks >= 5) {
-      toast.success("🎉 Easter egg débloqué !");
-      setLogoClicks(0);
-      navigate("/admin/dashboard");
     }
   };
 
@@ -114,7 +106,6 @@ export default function LoginPage() {
           }}
         >
           <div
-            onClick={handleLogoClick}
             style={{
               width: 72,
               height: 72,
@@ -133,11 +124,8 @@ export default function LoginPage() {
               fontWeight: 800,
               color: "#fff",
               letterSpacing: -1,
-              cursor: "pointer",
               transition: "transform 0.2s",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
-            onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
             <img
               src="/logo.png"

@@ -3,10 +3,11 @@ import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import { isValidPhoneNumber } from "libphonenumber-js";
 
-import { sendDonationReceipt } from "../services/donationReceiptService";
-import { MIN_AMOUNT, MAX_AMOUNT } from "../data/donationData";
+import { MIN_AMOUNT } from "../data/donationData";
 import {
+  generateIdempotencyKey,
   generateTransactionId,
   initiatePayment,
 } from "../services/geniusPayService"; // ← nom mis à jour
@@ -23,8 +24,14 @@ const schema = yup.object({
     .required("L'email est requis"),
   phone: yup
     .string()
-    .matches(/^[\d\s\+\-\(\)]{8,15}$/, "Numéro invalide (ex: 612 41 34 24)")
-    .required("Le numéro Mobile Money est requis"),
+    .transform((value) => value?.trim() || undefined)
+    .test(
+      "international-phone",
+      "Numéro de téléphone invalide",
+      (value) =>
+        !value || /^\+\d{1,3}$/.test(value) || isValidPhoneNumber(value),
+    )
+    .notRequired(),
   customAmount: yup
     .number()
     .nullable()
@@ -33,18 +40,19 @@ const schema = yup.object({
       is: true,
       then: (s) =>
         s
-          .min(MIN_AMOUNT, `Minimum ${MIN_AMOUNT.toLocaleString("fr-FR")} GNF`)
-          .max(MAX_AMOUNT, `Maximum ${MAX_AMOUNT.toLocaleString("fr-FR")} GNF`)
+          .integer("Le montant doit être un nombre entier")
+          .min(MIN_AMOUNT, `Minimum ${MIN_AMOUNT.toLocaleString("fr-FR")} XOF`)
           .required("Veuillez saisir un montant"),
     }),
 });
 
-export function useDonation({ onSuccess } = {}) {
+export function useDonation() {
   const [selectedTier, setSelectedTier] = useState(null);
   const [isCustom, setIsCustom] = useState(false);
   const [status, setStatus] = useState("idle");
   const [transactionId, setTransactionId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [countryCode, setCountryCode] = useState("GN");
 
   const form = useForm({
     resolver: yupResolver(schema),
@@ -66,6 +74,10 @@ export function useDonation({ onSuccess } = {}) {
     setIsCustom(true);
   }, []);
 
+  const updateCountryCode = useCallback((code) => {
+    setCountryCode(code);
+  }, []);
+
   const resolveAmount = useCallback(
     (tiers, customAmountValue) => {
       if (isCustom) return Number(customAmountValue);
@@ -80,9 +92,9 @@ export function useDonation({ onSuccess } = {}) {
       form.handleSubmit(async (data) => {
         const amount = resolveAmount(tiers, data.customAmount);
 
-        if (!amount || amount < MIN_AMOUNT) {
+        if (!Number.isSafeInteger(amount) || amount < MIN_AMOUNT) {
           setErrorMessage(
-            `Veuillez choisir un montant (minimum ${MIN_AMOUNT.toLocaleString("fr-FR")} GNF)`,
+            `Veuillez choisir un montant entier d'au moins ${MIN_AMOUNT.toLocaleString("fr-FR")} XOF`,
           );
           return;
         }
@@ -91,49 +103,38 @@ export function useDonation({ onSuccess } = {}) {
         setErrorMessage("");
 
         const txId = generateTransactionId();
+        const idempotencyKey = generateIdempotencyKey();
         setTransactionId(txId);
 
         try {
           const result = await initiatePayment({
             amount,
-            // phone retiré : GeniusPay le demande sur sa page checkout
             donorName: data.donorName,
             donorEmail: data.donorEmail,
             transactionId: txId,
+            idempotencyKey,
+            countryCode,
           });
 
           // GeniusPay retourne toujours une checkoutUrl → redirection
           if (result.paymentUrl) {
-            await api
-              .post("/api/donations", {
-                donorName: data.donorName,
-                donorEmail: data.donorEmail,
-                phone: data.phone,
-                amount,
-                transactionId: txId,
-              })
-              .catch((err) =>
-                console.error(
-                  "[Donation] Erreur enregistrement DB:",
-                  err.message,
-                ),
-              );
-
-            // Envoi reçu email avant de quitter la page
-            await sendDonationReceipt({
+            await api.post("/api/donations", {
               donorName: data.donorName,
               donorEmail: data.donorEmail,
+              phone:
+                data.phone && !/^\+\d{1,3}$/.test(data.phone.trim())
+                  ? data.phone
+                  : undefined,
               amount,
+              currency: "XOF",
               transactionId: txId,
-            }).catch(() => {}); // silencieux si email échoue
+            });
 
             window.location.href = result.paymentUrl;
             return;
           }
 
-          // Fallback si pas d'URL (ne devrait pas arriver avec GeniusPay)
-          setStatus("success");
-          onSuccess?.({ amount, txId, donorName: data.donorName });
+          throw new Error("Le lien de paiement sécurisé n'a pas pu être préparé.");
         } catch (err) {
           console.error("[Donation] Erreur GeniusPay:", err.message);
           setStatus("error");
@@ -142,7 +143,7 @@ export function useDonation({ onSuccess } = {}) {
           );
         }
       })(),
-    [form, resolveAmount, onSuccess],
+    [countryCode, form, resolveAmount],
   );
 
   const reset = useCallback(() => {
@@ -150,6 +151,7 @@ export function useDonation({ onSuccess } = {}) {
     setErrorMessage("");
     setSelectedTier(null);
     setIsCustom(false);
+    setCountryCode("GN");
     setTransactionId(null);
     form.reset();
   }, [form]);
@@ -163,6 +165,8 @@ export function useDonation({ onSuccess } = {}) {
     errorMessage,
     selectTier,
     enableCustom,
+    countryCode,
+    updateCountryCode,
     onSubmit,
     reset,
   };

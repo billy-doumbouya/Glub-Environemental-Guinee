@@ -10,6 +10,10 @@ export function generateTransactionId() {
   return `CEG-${ts}-${rand}`;
 }
 
+export function generateIdempotencyKey() {
+  return crypto.randomUUID();
+}
+
 /**
  * Initie un paiement via la Vercel Function /api/create-payment
  * La fonction serveur appelle GeniusPay avec les clés secrètes.
@@ -26,11 +30,20 @@ export async function initiatePayment({
   donorName,
   donorEmail,
   transactionId,
+  idempotencyKey,
+  countryCode,
 }) {
   const response = await fetch("/api/create-payment", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ amount, donorName, donorEmail, transactionId }),
+    body: JSON.stringify({
+      amount,
+      donorName,
+      donorEmail,
+      transactionId,
+      idempotencyKey,
+      countryCode,
+    }),
   });
 
   const data = await response.json();
@@ -51,7 +64,12 @@ export async function initiatePayment({
  * @param {string} reference - La référence GeniusPay (ex: MTX-A1B2C3D4E5)
  */
 export async function checkPaymentStatus(reference) {
-  const response = await fetch(`/api/payment-status?ref=${reference}`);
+  const response = await fetch(
+    `/api/payment-status?reference=${encodeURIComponent(reference)}`,
+  );
   const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.error || "Vérification du paiement impossible");
+  }
   return data;
 }

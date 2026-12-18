@@ -1,11 +1,11 @@
 // src/data/donationData.js
 
-/** Paliers de don en GNF — style ONG internationale */
+/** Paliers de don en XOF */
 export const DONATION_TIERS = [
   {
     id:      'tier-1',
-    amount:  50000,
-    label:   '50 000 GNF',
+    amount:  500,
+    label:   '500 XOF',
     title:   'Soutien Vert',
     emoji:   '🌱',
     impact:  'Permet de planter 10 arbres endémiques dans nos zones de reboisement.',
@@ -14,8 +14,8 @@ export const DONATION_TIERS = [
   },
   {
     id:      'tier-2',
-    amount:  100000,
-    label:   '100 000 GNF',
+    amount:  1000,
+    label:   '1 000 XOF',
     title:   'Protecteur',
     emoji:   '🌿',
     impact:  'Finance une journée de sensibilisation environnementale pour une communauté.',
@@ -25,8 +25,8 @@ export const DONATION_TIERS = [
   },
   {
     id:      'tier-3',
-    amount:  250000,
-    label:   '250 000 GNF',
+    amount:  2500,
+    label:   '2 500 XOF',
     title:   'Ambassadeur',
     emoji:   '🌍',
     impact:  'Couvre la formation d\'un agriculteur aux techniques agroécologiques résilientes.',
@@ -35,8 +35,8 @@ export const DONATION_TIERS = [
   },
   {
     id:      'tier-4',
-    amount:  500000,
-    label:   '500 000 GNF',
+    amount:  5000,
+    label:   '5 000 XOF',
     title:   'Bienfaiteur',
     emoji:   '🏆',
     impact:  'Permet la construction d\'un point d\'eau potable pour une famille rurale.',
@@ -45,8 +45,7 @@ export const DONATION_TIERS = [
   },
 ]
 
-export const MIN_AMOUNT = 10000   // 10 000 GNF minimum
-export const MAX_AMOUNT = 50000000 // 50 000 000 GNF maximum
+export const MIN_AMOUNT = 1
 
 /** Impacts globaux affichés sur la page de don */
 export const DONATION_IMPACTS = [

@@ -44,13 +44,16 @@ export function DonationButton() {
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.95 }}
             aria-label="Faire un don à C.E.G"
-            className="w-14 h-14 bg-gradient-to-br from-rose-500 to-rose-600 rounded-2xl shadow-xl shadow-rose-500/40 flex items-center justify-center border border-rose-400/30 relative"
+            className="h-14 min-w-14 px-4 bg-rose-700 hover:bg-rose-800 rounded-full shadow-lg shadow-rose-900/20 flex items-center justify-center gap-2.5 text-white border border-rose-600 transition-colors relative"
           >
-            <Heart className="w-6 h-6 text-white fill-white" />
+            <Heart className="w-5 h-5 text-white fill-white shrink-0" />
+            <span className="text-sm font-semibold whitespace-nowrap">
+              Faire un don
+            </span>
 
             {/* Pulse ring */}
             <motion.span
-              className="absolute inset-0 rounded-2xl border-2 border-rose-400"
+              className="absolute inset-0 rounded-full border border-rose-300 pointer-events-none"
               animate={{ scale: [1, 1.3, 1], opacity: [0.7, 0, 0.7] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
             />

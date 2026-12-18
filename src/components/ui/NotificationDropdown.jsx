@@ -48,7 +48,7 @@ export function NotificationDropdown({
               >
                 <div className="text-xs font-medium text-slate-900">{d.donorName}</div>
                 <div className="text-xs text-slate-500">
-                  {d.amount.toLocaleString("fr-FR")} GNF
+                  {d.amount.toLocaleString("fr-FR")} {d.currency || "GNF"}
                 </div>
               </Link>
             ))}

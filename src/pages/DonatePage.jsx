@@ -84,14 +84,14 @@ export default function DonatePage() {
     <>
       <SEO
         title="Faire un don"
-        description="Soutenez l'ONG C.E.G et contribuez à la préservation de l'environnement guinéen. Don sécurisé par Mobile Money via GuineaPay."
+        description="Soutenez l'ONG C.E.G et contribuez à la préservation de l'environnement guinéen grâce à un paiement en ligne sécurisé."
         keywords="don ONG Guinée, soutenir environnement Guinée, donation CEG, Mobile Money don Guinée"
       />
       <MainLayout>
         <PageHero
           badge="Chaque don compte"
           title="Soutenez C.E.G"
-          bgImage={backgrounds["donate-hero"] || "https://media.istockphoto.com/id/2220525007/photo/online-donation-support.jpg?s=1024x1024&w=is&k=20&c=Ma3aXg66-p2V98LEQawPtHuKJvtbQ-nIeJVtIv8fS_8="}
+          bgImage={backgrounds["donate-hero"] || "/donation-plantation.webp"}
           subtitle="Votre générosité contribue directement à la préservation de l'environnement et à l'amélioration des conditions de vie des communautés guinéennes."
           breadcrumb={["Accueil", "Faire un don"]}
         />
@@ -141,7 +141,7 @@ export default function DonatePage() {
                   Choisissez votre engagement
                 </span>
                 <h2 className="font-poppins font-bold text-3xl text-gray-900 mb-4 leading-tight">
-                  Chaque franc guinéen
+                  Chaque contribution
                   <br />
                   <span className="text-gradient">a un impact réel</span>
                 </h2>
@@ -184,7 +184,7 @@ export default function DonatePage() {
                   </div>
                   <div className="flex items-center gap-1.5 text-gray-400 text-xs">
                     <Lock className="w-3.5 h-3.5" />
-                    Orange Money · Mobile Money
+                    Paiement en ligne sécurisé
                   </div>
                 </div>
               </motion.div>

@@ -1,33 +1,28 @@
 // src/pages/DonationFailPage.jsx
-// GuineaPay redirige vers /don/echec?reason=XXX après paiement échoué/annulé
-// Ajouter dans routes/index.jsx :
-//   { path: '/don/echec', element: <DonationFailPage /> }
+// Le retour d'annulation doit être confirmé avant affichage.
 
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { XCircle, RotateCcw, Home, Phone, Mail } from 'lucide-react'
+import { CheckCircle, XCircle, RotateCcw, Home, Phone, Mail } from 'lucide-react'
 import { SEO } from '../seo/SEO'
 import { MainLayout } from '../layouts/MainLayout'
 import { staggerContainer, fadeUp } from '../animations/variants'
 import { organization } from '../data/organization'
-
-const FAILURE_REASONS = {
-  cancelled:        'Le paiement a été annulé.',
-  insufficient:     'Solde insuffisant sur votre compte Mobile Money.',
-  timeout:          'Le délai de confirmation a expiré.',
-  invalid_number:   'Numéro de téléphone invalide ou non enregistré.',
-  network:          'Erreur réseau lors du traitement.',
-  declined:         'Paiement refusé par l\'opérateur.',
-}
+import { usePaymentVerification } from '../hooks/usePaymentVerification'
 
 export default function DonationFailPage() {
   const [params] = useSearchParams()
 
-  const reason        = params.get('reason') || null
-  const transactionId = params.get('transaction_id') || params.get('ref') || null
-
-  const errorMessage = FAILURE_REASONS[reason] || 'Une erreur est survenue lors du traitement de votre paiement.'
+  const transactionId = params.get('reference') || params.get('transaction_id') || params.get('ref') || null
+  const { payment, isLoading, error } = usePaymentVerification(transactionId)
+  const isPaid = payment?.status === 'completed'
+  const isPending = ['pending_checkout', 'pending', 'initiated', 'awaiting_otp', 'processing'].includes(payment?.status)
+  const errorMessage = isPaid
+    ? 'Le paiement a été confirmé.'
+    : isPending || isLoading
+      ? 'Le statut est encore en cours de confirmation. Consultez à nouveau cette page dans quelques instants.'
+      : error || 'Le paiement n’a pas pu être confirmé.'
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
@@ -48,32 +43,37 @@ export default function DonationFailPage() {
             >
               {/* Icône échec */}
               <motion.div variants={fadeUp} className="mb-8">
-                <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto">
-                  <XCircle className="w-12 h-12 text-red-500" />
+                <div className={`w-24 h-24 ${isPaid ? 'bg-green-100' : isPending || isLoading ? 'bg-amber-100' : 'bg-red-100'} rounded-full flex items-center justify-center mx-auto`}>
+                  {isPaid ? <CheckCircle className="w-12 h-12 text-green-600" /> : <XCircle className={`w-12 h-12 ${isPending || isLoading ? 'text-amber-600' : 'text-red-500'}`} />}
                 </div>
               </motion.div>
 
               <motion.h1 variants={fadeUp} className="font-poppins font-black text-4xl text-gray-900 mb-3">
-                Paiement non abouti
+                {isPaid ? 'Paiement confirmé' : isPending || isLoading ? 'Paiement en vérification' : 'Paiement non confirmé'}
               </motion.h1>
 
-              <motion.p variants={fadeUp} className="text-red-500 font-medium text-lg mb-8">
+              <motion.p variants={fadeUp} className={`${isPaid ? 'text-green-700' : isPending || isLoading ? 'text-amber-700' : 'text-red-500'} font-medium text-lg mb-8`}>
                 {errorMessage}
               </motion.p>
 
               {/* Explication */}
+              {!isPaid && (
               <motion.div
                 variants={fadeUp}
                 className="bg-white rounded-3xl p-8 shadow-sm border border-red-100 mb-8 text-left"
               >
-                <p className="font-semibold text-gray-900 mb-4">Que s'est-il passé ?</p>
+                <p className="font-semibold text-gray-900 mb-4">
+                  {isPending || isLoading ? 'Vérification en cours' : "Que s'est-il passé ?"}
+                </p>
                 <ul className="space-y-3 text-sm text-gray-600">
-                  {[
-                    'Votre solde Mobile Money était insuffisant',
-                    'Vous n\'avez pas confirmé la demande sur votre téléphone dans le délai imparti',
-                    'Le réseau de votre opérateur a rencontré une interruption',
+                  {(isPending || isLoading ? [
+                    'La confirmation de l’opérateur peut prendre quelques instants.',
+                    'Actualisez cette page pour consulter le statut le plus récent.',
+                  ] : [
+                    'Le moyen de paiement choisi n’a pas confirmé le règlement.',
+                    'Le délai de confirmation du paiement a peut-être expiré.',
                     'Vous avez annulé la transaction',
-                  ].map((item) => (
+                  ]).map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">•</span>
                       {item}
@@ -81,6 +81,7 @@ export default function DonationFailPage() {
                   ))}
                 </ul>
               </motion.div>
+              )}
 
               {/* Transaction ref si dispo */}
               {transactionId && (
@@ -96,11 +97,11 @@ export default function DonationFailPage() {
               {/* CTAs */}
               <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
                 <Link
-                  to="/don"
+                  to="/don?open=1"
                   className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-200 hover:scale-105 shadow-lg"
                 >
                   <RotateCcw className="w-5 h-5" />
-                  Réessayer le don
+                  {isPaid ? 'Faire un autre don' : 'Réessayer le don'}
                 </Link>
                 <Link
                   to="/"

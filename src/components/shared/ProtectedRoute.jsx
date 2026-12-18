@@ -1,6 +1,7 @@
 // src/components/shared/ProtectedRoute.jsx
 // Protège les routes nécessitant une authentification
 
+import { useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -12,9 +13,13 @@ const skeletonStyle = {
 };
 
 export function ProtectedRoute({ children }) {
-  const { isAdmin, loading } = useAuth();
+  const { isAdmin, loading, sessionChecked, checkSession } = useAuth();
 
-  if (loading) {
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
+
+  if (loading || !sessionChecked) {
     return (
       <>
         <style>{`
@@ -156,7 +161,7 @@ export function ProtectedRoute({ children }) {
     );
   }
 
-  if (!isAdmin) return <Navigate to="/admin-login" replace />;
+  if (!isAdmin) return <Navigate to="/admin/login" replace />;
 
   return children;
 }
