@@ -7,62 +7,29 @@
 //   import { DonationButton } from '../components/donation/DonationButton'
 //   <DonationButton />
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { DonationModal } from './DonationModal'
 
 export function DonationButton() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), 7000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (!isVisible || pathname.startsWith('/don')) return null
 
   return (
-    <>
-      {/* Floating button — bottom LEFT */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1.2, duration: 0.5 }}
-        className="fixed bottom-5 left-4 sm:left-6 z-40"
-      >
-        <div className="relative group">
-          {/* Tooltip */}
-          <AnimatePresence>
-            {!isOpen && (
-              <motion.span
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -8 }}
-                className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-              >
-                Faire un don 💚
-              </motion.span>
-            )}
-          </AnimatePresence>
-
-          <motion.button
-            onClick={() => setIsOpen(true)}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-            aria-label="Faire un don à C.E.G"
-            className="h-14 min-w-14 px-4 bg-rose-700 hover:bg-rose-800 rounded-full shadow-lg shadow-rose-900/20 flex items-center justify-center gap-2.5 text-white border border-rose-600 transition-colors relative"
-          >
-            <Heart className="w-5 h-5 text-white fill-white shrink-0" />
-            <span className="text-sm font-semibold whitespace-nowrap">
-              Faire un don
-            </span>
-
-            {/* Pulse ring */}
-            <motion.span
-              className="absolute inset-0 rounded-full border border-rose-300 pointer-events-none"
-              animate={{ scale: [1, 1.3, 1], opacity: [0.7, 0, 0.7] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </motion.button>
-        </div>
-      </motion.div>
-
-      {/* Modal */}
-      <DonationModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
-    </>
+    <Link
+      to="/don"
+      aria-label="Faire un don à C.E.G"
+      className="fixed bottom-5 left-4 sm:left-6 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-green-800 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-green-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+    >
+      <Heart className="h-4 w-4 fill-current" aria-hidden="true" />
+      <span>Faire un don</span>
+    </Link>
   )
 }
