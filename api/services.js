@@ -104,6 +104,10 @@ export const statisticsService = {
   remove: (id) => api.delete(`/api/statistics/${id}`),
 };
 
+export const analyticsService = {
+  getDashboard: () => api.get("/api/analytics/dashboard"),
+};
+
 // ─── DOMAINS ─────────────────────────────────────────────────────────────────
 export const domainsService = {
   getAll: () => api.get("/api/domains"), // public

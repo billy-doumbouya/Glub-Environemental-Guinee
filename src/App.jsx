@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { RouterProvider } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { router } from "./routes";
@@ -11,7 +11,38 @@ import ToastComponent from "./components/ui/Mytoaster";
 import { useGlobalChunkErrorHandler } from "./fallback/useGlobalChunkErrorHandler";
 
 export default function App() {
-  useGlobalChunkErrorHandler(); 
+  useGlobalChunkErrorHandler();
+
+  useEffect(() => {
+    let previousLocation = window.location.pathname + window.location.search;
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_path: previousLocation,
+        page_location: window.location.href,
+        page_title: document.title,
+      });
+    }
+
+    const unsubscribe = router.subscribe((state) => {
+      const location = state.location;
+      const pagePath = location.pathname + location.search;
+
+      if (pagePath === previousLocation) return;
+
+      previousLocation = pagePath;
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "page_view", {
+          page_path: pagePath,
+          page_location: window.location.origin + pagePath,
+          page_title: document.title,
+        });
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
   return (
     <>
       {/* Gère les erreurs de chargement de chunk */}
