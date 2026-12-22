@@ -1,0 +1,23 @@
+.home-hero-background-image {
+  transform-origin: center;
+  animation: home-hero-ken-burns 35s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes home-hero-ken-burns {
+  from {
+    transform: scale(1.03) translate3d(-1.25%, 1%, 0);
+  }
+
+  to {
+    transform: scale(1.1) translate3d(1.25%, -1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-background-image {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}

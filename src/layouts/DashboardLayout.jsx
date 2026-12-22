@@ -71,7 +71,12 @@ const NAV_ITEMS = [
     items: [
       {
         path: "/admin/statistiques",
-        label: "Statistiques",
+        label: "Analytics GA4",
+        icon: "ti-chart-line",
+      },
+      {
+        path: "/admin/statistiques/cles",
+        label: "Statistiques clés",
         icon: "ti-chart-bar",
       },
       { path: "/admin/domaines", label: "Domaines", icon: "ti-plant" },
@@ -110,9 +115,12 @@ export function DashboardLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    setIsNavigating(true);
-    const timer = window.setTimeout(() => setIsNavigating(false), 300);
-    return () => window.clearTimeout(timer);
+    const showTimer = window.setTimeout(() => setIsNavigating(true), 0);
+    const hideTimer = window.setTimeout(() => setIsNavigating(false), 300);
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
   }, [location.pathname]);
 
   const activeNavPath = NAV_ITEMS.flatMap((group) => group.items).reduce(
@@ -158,7 +166,6 @@ export function DashboardLayout({ children }) {
         isMobile={isMobile}
         visible={!isMobile || menuOpen}
         setMenuOpen={setMenuOpen}
-        location={location}
         activePath={activeNavPath}
         navItems={NAV_ITEMS}
         onLogoutClick={() => setLogoutModal(true)}

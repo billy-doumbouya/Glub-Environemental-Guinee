@@ -30,6 +30,7 @@ import AdminNewsPage from "../components/AdminPage/NewsPage";
 import AdminPartnersPage from "../components/AdminPage/PartnersPage";
 import AdminProjectsPage from "../components/AdminPage/ProjectsPage";
 import StatisticsPage from "../components/AdminPage/StatisticsPage";
+import GoogleAnalyticsPage from "../components/AdminPage/GoogleAnalyticsPage";
 import TestimonialsPage from "../components/AdminPage/TestimonialsPage";
 import TimelinePage from "../components/AdminPage/TimelinePage";
 import FundingDashboardPage from "../components/AdminPage/FundingPage/DashboardPage";
@@ -128,6 +129,14 @@ export const router = createBrowserRouter([
   },
   {
     path: "/admin/statistiques",
+    element: (
+      <ProtectedRoute>
+        <GoogleAnalyticsPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/admin/statistiques/cles",
     element: (
       <ProtectedRoute>
         <StatisticsPage />

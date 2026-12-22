@@ -1,8 +1,7 @@
 // src/pages/StatisticsPage.jsx
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { analyticsService, statisticsService } from "../../../api/services";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { statisticsService } from "../../../api/services";
 import { DashboardLayout } from "../../layouts/DashboardLayout";
 
 const ICON_OPTIONS = [
@@ -385,11 +384,6 @@ export default function StatisticsPage() {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [analytics, setAnalytics] = useState(null);
-  const [analyticsLoading, setAnalyticsLoading] = useState(true);
-  const [analyticsUnavailable, setAnalyticsUnavailable] = useState(false);
-  const [analyticsError, setAnalyticsError] = useState("");
-
   const load = async () => {
     try {
       const res = await statisticsService.getAllAdmin();
@@ -401,32 +395,11 @@ export default function StatisticsPage() {
     }
   };
 
-  const loadAnalytics = async () => {
-    setAnalyticsLoading(true);
-    setAnalyticsUnavailable(false);
-    setAnalyticsError("");
-    try {
-      const res = await analyticsService.getDashboard();
-      setAnalytics(res.data.data);
-    } catch (err) {
-      if (err.response?.status === 503) {
-        setAnalyticsUnavailable(true);
-      } else {
-        setAnalyticsError(
-          err.response?.data?.message ||
-            "Impossible de charger les rapports Google Analytics. Réessayez plus tard.",
-        );
-      }
-    } finally {
-      setAnalyticsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    const initialize = async () => {
-      await Promise.all([load(), loadAnalytics()]);
-    };
-    void initialize();
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const openCreate = () => {
@@ -527,83 +500,6 @@ export default function StatisticsPage() {
             Nouvelle métrique
           </button>
         </div>
-
-        {/* Google Analytics */}
-        <section style={{ marginBottom: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <div>
-              <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#4ade80" }}>
-                Google Analytics
-              </div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#f0fdf4", marginTop: 3 }}>Audience du site — 30 derniers jours</div>
-            </div>
-            <button type="button" onClick={loadAnalytics} style={{ border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.06)", color: "#f0fdf4", borderRadius: 8, padding: "7px 10px", cursor: "pointer", fontSize: 12 }}>
-              <i className="ti ti-refresh" /> Actualiser
-            </button>
-          </div>
-
-          {analyticsLoading && <div style={{ color: "rgba(240,253,244,0.5)", fontSize: 12, padding: "18px 0" }}>Chargement des données Analytics…</div>}
-
-          {analyticsUnavailable && !analyticsLoading && (
-            <div style={{ padding: 14, borderRadius: 12, border: "1px solid rgba(250,204,21,0.22)", background: "rgba(250,204,21,0.07)", color: "#fde68a", fontSize: 12 }}>
-              Google Analytics attend la configuration des identifiants backend. Les statistiques locales restent disponibles ci-dessous.
-            </div>
-          )}
-
-          {analyticsError && !analyticsLoading && (
-            <div role="alert" style={{ padding: 14, borderRadius: 12, border: "1px solid rgba(248,113,113,0.25)", background: "rgba(127,29,29,0.18)", color: "#fecaca", fontSize: 12 }}>
-              {analyticsError}
-            </div>
-          )}
-
-          {analytics && !analyticsLoading && (
-            <>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 12 }}>
-                {[
-                  ["Visiteurs actifs", analytics.summary.realtimeUsers],
-                  ["Utilisateurs", analytics.summary.activeUsers],
-                  ["Sessions", analytics.summary.sessions],
-                  ["Pages vues", analytics.summary.pageViews],
-                ].map(([label, value]) => (
-                  <div key={label} style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, padding: 14 }}>
-                    <div style={{ fontSize: 11, color: "rgba(240,253,244,0.48)" }}>{label}</div>
-                    <div style={{ fontSize: 24, fontWeight: 800, color: "#f0fdf4", marginTop: 4 }}>{Number(value || 0).toLocaleString("fr-FR")}</div>
-                  </div>
-                ))}
-              </div>
-
-              {analytics.daily.length > 0 ? (
-                <div style={{ background: "rgba(255,255,255,0.96)", borderRadius: 14, padding: "12px 12px 4px", height: 250 }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={analytics.daily} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
-                      <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" />
-                      <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} />
-                      <Tooltip />
-                      <Line type="monotone" dataKey="pageViews" name="Pages vues" stroke="#16a34a" strokeWidth={2} dot={false} />
-                      <Line type="monotone" dataKey="users" name="Utilisateurs" stroke="#2563eb" strokeWidth={2} dot={false} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <div style={{ padding: 14, borderRadius: 12, border: "1px solid rgba(255,255,255,0.09)", color: "rgba(240,253,244,0.55)", fontSize: 12 }}>
-                  Aucune donnée Analytics sur cette période. Vérifie que le site en production envoie bien les événements GA4.
-                </div>
-              )}
-
-              {analytics.topPages?.length > 0 && (
-                <div style={{ marginTop: 12, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, overflow: "hidden" }}>
-                  {analytics.topPages.map((page, index) => (
-                    <div key={page.path} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 12px", borderBottom: index === analytics.topPages.length - 1 ? "none" : "1px solid rgba(255,255,255,0.07)", color: "#f0fdf4", fontSize: 12 }}>
-                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{page.path}</span>
-                      <b style={{ whiteSpace: "nowrap" }}>{page.pageViews} vues</b>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
 
         {/* Loading Spinner */}
         {loading && (

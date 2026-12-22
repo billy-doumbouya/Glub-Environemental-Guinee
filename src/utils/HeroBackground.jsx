@@ -1,4 +1,5 @@
 // src/components/home/HeroBackground.jsx
+import "./HeroBackground.css";
 
 export function HeroBackground({ bgImage }) {
   const src = bgImage || "/ceg-bg.jpg"; // fallback sur l'image statique existante
@@ -8,14 +9,14 @@ export function HeroBackground({ bgImage }) {
       {/* ─────────────────────────────────────────
           MOBILE : image top 50vh + fond sombre bas
           ───────────────────────────────────────── */}
-      <div className="absolute inset-0 lg:hidden" aria-hidden="true">
+      <div className="absolute inset-0 overflow-hidden lg:hidden" aria-hidden="true">
         {/* Photo haut */}
-        <div className="absolute top-0 left-0 right-0 h-[50vh]">
+        <div className="absolute top-0 left-0 right-0 h-[50vh] overflow-hidden">
           <img
             src={src}
             alt=""
             fetchPriority="high"
-            className="w-full h-full object-cover object-center"
+            className="home-hero-background-image w-full h-full object-cover object-center"
           />
           <div
             className="absolute inset-0"
@@ -45,12 +46,12 @@ export function HeroBackground({ bgImage }) {
       {/* ─────────────────────────────────────────
           DESKTOP : image plein écran + overlay original
           ───────────────────────────────────────── */}
-      <div className="absolute inset-0 hidden lg:block" aria-hidden="true">
+      <div className="absolute inset-0 hidden overflow-hidden lg:block" aria-hidden="true">
         <img
           src={src}
           alt=""
           fetchPriority="high"
-          className="w-full h-full object-cover object-center"
+          className="home-hero-background-image w-full h-full object-cover object-center"
         />
         <div
           className="absolute inset-0"
