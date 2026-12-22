@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DashboardLayout } from '../../../layouts/DashboardLayout';
 import { fundingRadarApi } from '../../../../api/fundingRadarApi';
 import { DashboardLoadingScreen } from '../../ui';
@@ -56,7 +56,7 @@ export default function NgoProfilePage() {
       <div className="space-y-6 p-4 sm:p-6 lg:p-8">
         <div className="rounded-2xl border border-green-100 bg-white/80 p-5 shadow-[0_10px_30px_rgba(15,118,110,0.05)]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-green-700">Veille financement</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Profil de l’ONG</h1>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">Critères de veille</h1>
           <p className="mt-1 text-sm text-slate-500">Ce profil détermine le score de pertinence de chaque appel à projet.</p>
         </div>
 

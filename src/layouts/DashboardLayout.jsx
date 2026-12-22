@@ -54,7 +54,7 @@ const NAV_ITEMS = [
         icon: "ti-file-search",
       },
       { path: "/admin/veille/sources", label: "Sources", icon: "ti-database" },
-      { path: "/admin/veille/profil", label: "Profil ONG", icon: "ti-user-circle" },
+      { path: "/admin/veille/profil", label: "Critères de veille", icon: "ti-adjustments" },
     ],
   },
   {
