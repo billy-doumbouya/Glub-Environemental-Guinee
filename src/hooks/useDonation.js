@@ -106,6 +106,7 @@ export function useDonation() {
         const idempotencyKey = generateIdempotencyKey();
         setTransactionId(txId);
 
+        let paymentPrepared = false;
         try {
           const result = await initiatePayment({
             amount,
@@ -116,19 +117,31 @@ export function useDonation() {
             countryCode,
           });
 
-          // GeniusPay retourne toujours une checkoutUrl → redirection
           if (result.paymentUrl) {
-            await api.post("/api/donations", {
-              donorName: data.donorName,
-              donorEmail: data.donorEmail,
-              phone:
-                data.phone && !/^\+\d{1,3}$/.test(data.phone.trim())
-                  ? data.phone
-                  : undefined,
-              amount,
-              currency: "XOF",
-              transactionId: txId,
-            });
+            paymentPrepared = true;
+            try {
+              await api.post("/api/donations", {
+                donorName: data.donorName,
+                donorEmail: data.donorEmail,
+                phone:
+                  data.phone && !/^\+\d{1,3}$/.test(data.phone.trim())
+                    ? data.phone
+                    : undefined,
+                amount,
+                currency: "XOF",
+                transactionId: txId,
+              });
+            } catch (error) {
+              console.error("[Donation] Checkout created but donation record failed:", {
+                transactionId: txId,
+                message: error.message,
+                status: error.response?.status,
+              });
+              throw new Error(
+                `Le paiement a été préparé, mais son enregistrement a échoué. Ne réessayez pas tout de suite afin d’éviter un doublon. Contactez-nous avec la référence ${txId}.`,
+                { cause: error },
+              );
+            }
 
             window.location.href = result.paymentUrl;
             return;
@@ -136,7 +149,9 @@ export function useDonation() {
 
           throw new Error("Le lien de paiement sécurisé n'a pas pu être préparé.");
         } catch (err) {
-          console.error("[Donation] Erreur GeniusPay:", err.message);
+          if (!paymentPrepared) {
+            console.error("[Donation] Payment initiation failed:", err.message);
+          }
           setStatus("error");
           setErrorMessage(
             err.message || "Une erreur est survenue. Veuillez réessayer.",

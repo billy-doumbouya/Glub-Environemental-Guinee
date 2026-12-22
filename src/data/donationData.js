@@ -49,10 +49,10 @@ export const MIN_AMOUNT = 1
 
 /** Impacts globaux affichés sur la page de don */
 export const DONATION_IMPACTS = [
-  { value: '12 000+', label: 'Bénéficiaires directs',     icon: '👥' },
-  { value: '520 ha',  label: 'Hectares reboisés',          icon: '🌳' },
-  { value: '15+',     label: 'Projets environnementaux',   icon: '📋' },
-  { value: '7',       label: 'Préfectures couvertes',      icon: '📍' },
+  { value: '12 000+', label: 'Bénéficiaires directs' },
+  { value: '520 ha',  label: 'Hectares reboisés' },
+  { value: '15+',     label: 'Projets environnementaux' },
+  { value: '7',       label: 'Préfectures couvertes' },
 ]
 
 /** Témoignages courts pour la page de don */

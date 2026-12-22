@@ -5,7 +5,17 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Heart, Shield, Lock, Star, CheckCircle } from "lucide-react";
+import {
+  Heart,
+  Shield,
+  Lock,
+  Star,
+  CheckCircle,
+  UsersRound,
+  Trees,
+  Leaf,
+  MapPin,
+} from "lucide-react";
 import { SEO } from "../seo/SEO";
 import { MainLayout } from "../layouts/MainLayout";
 import { PageHero } from "../components/common/PageHero";
@@ -26,12 +36,25 @@ import {
 import { usePageBackgrounds } from "../hooks/usePageBackgrounds ";
 
 function ImpactCard({ item }) {
+  const ImpactIcon = {
+    "Bénéficiaires directs": UsersRound,
+    "Hectares reboisés": Trees,
+    "Projets environnementaux": Leaf,
+    "Préfectures couvertes": MapPin,
+  }[item.label];
+
   return (
     <motion.div
       variants={scaleIn}
       className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 text-center"
     >
-      <span className="text-4xl block mb-3">{item.icon}</span>
+      {ImpactIcon && (
+        <ImpactIcon
+          className="w-9 h-9 text-green-200 mx-auto mb-3"
+          strokeWidth={1.7}
+          aria-hidden="true"
+        />
+      )}
       <p className="font-poppins font-black text-3xl text-white mb-1">
         {item.value}
       </p>

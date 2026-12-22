@@ -33,29 +33,44 @@ export async function initiatePayment({
   idempotencyKey,
   countryCode,
 }) {
-  const response = await fetch("/api/create-payment", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      amount,
-      donorName,
-      donorEmail,
-      transactionId,
-      idempotencyKey,
-      countryCode,
-    }),
-  });
+  let response;
+  try {
+    response = await fetch("/api/create-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount,
+        donorName,
+        donorEmail,
+        transactionId,
+        idempotencyKey,
+        countryCode,
+      }),
+    });
+  } catch (error) {
+    console.error("[Donation] Payment endpoint request failed:", error);
+    throw new Error(
+      "Impossible de joindre le service de paiement. Vérifiez votre connexion puis réessayez.",
+      { cause: error },
+    );
+  }
 
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.error || `Erreur paiement: ${response.status}`);
+    throw new Error(
+      data?.error || `Le service de paiement a répondu avec l'erreur ${response.status}.`,
+    );
+  }
+
+  if (!data?.checkoutUrl || typeof data.checkoutUrl !== "string") {
+    throw new Error("Le prestataire n'a pas fourni de lien de paiement valide.");
   }
 
   return {
     success: true,
     reference: data.reference,
-    paymentUrl: data.checkoutUrl, // ← même nom que ce qu'attend useDonation
+    paymentUrl: data.checkoutUrl,
   };
 }
 
