@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '../../../layouts/DashboardLayout';
 import { fundingRadarApi } from '../../../../api/fundingRadarApi';
@@ -11,12 +11,10 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState(null);
   const [topOpportunities, setTopOpportunities] = useState([]);
   const [upcomingDeadlines, setUpcomingDeadlines] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [runningPipeline, setRunningPipeline] = useState(false);
   const [error, setError] = useState(null);
 
   async function loadData() {
-    setLoading(true);
     setError(null);
     try {
       const [s, top, deadlines] = await Promise.all([
@@ -33,12 +31,15 @@ export default function DashboardPage() {
       );
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
     }
   }
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      loadData();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   async function handleRunNow() {
     setRunningPipeline(true);
@@ -74,11 +75,12 @@ export default function DashboardPage() {
         {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
         {summary && (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {[
               { label: 'Nouveaux', value: summary.nouveaux, tone: 'green' },
               { label: 'À examiner', value: summary.aExaminer, tone: 'amber' },
               { label: 'Favoris', value: summary.favoris, tone: 'green' },
+              { label: 'Appels pertinents ≥ 60', value: summary.pertinents, tone: 'green' },
               { label: 'Deadlines < 14 jours', value: summary.deadlinesProches, tone: 'amber' },
             ].map((item) => (
               <div key={item.label} className={`rounded-2xl border p-4 ${item.tone === 'green' ? 'border-green-100 bg-green-50' : 'border-amber-100 bg-amber-50'}`}>
