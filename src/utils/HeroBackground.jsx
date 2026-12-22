@@ -1,5 +1,5 @@
 // src/components/home/HeroBackground.jsx
-import "./HeroBackground.css";
+import "./PublicBackgroundMotion.css";
 
 export function HeroBackground({ bgImage }) {
   const src = bgImage || "/ceg-bg.jpg"; // fallback sur l'image statique existante

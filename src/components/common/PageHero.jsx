@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { fadeUp, staggerContainer } from "../../animations/variants";
+import "../../utils/PublicBackgroundMotion.css";
 
 export function PageHero({ badge, title, subtitle, breadcrumb, bgImage }) {
   return (
@@ -9,13 +10,13 @@ export function PageHero({ badge, title, subtitle, breadcrumb, bgImage }) {
       ========================== */}
       {bgImage ? (
         <>
-          {/* Image */}
-          <div
-            className="absolute inset-0 bg-cover bg-center scale-105"
-            style={{
-              backgroundImage: `url('${bgImage}')`,
-            }}
+          {/* Calque image dédié : seul ce calque est animé. */}
+          <img
+            src={bgImage}
+            alt=""
             aria-hidden="true"
+            fetchPriority="high"
+            className="public-page-hero-background-image absolute inset-0 h-full w-full object-cover object-center"
           />
 
           {/* Base dark overlay */}
