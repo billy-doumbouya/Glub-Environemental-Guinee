@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Leaf } from "lucide-react";
+import { AssistantPortrait } from "./AssistantPortrait";
 
 /**
  * Transforme le texte brut avec **bold**, listes à puces (-), emojis et sauts de ligne
@@ -97,8 +97,8 @@ export function ChatMessage({ message }) {
     >
       {/* Avatar Assistant */}
       {!isUser && (
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center shrink-0 shadow-sm mt-0.5 border border-green-500/20">
-          <Leaf className="w-4 h-4 text-white" />
+        <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm mt-0.5 border border-green-500/20">
+          <AssistantPortrait className="w-full h-full" />
         </div>
       )}
 

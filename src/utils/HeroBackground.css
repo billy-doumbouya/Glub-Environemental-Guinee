@@ -1,6 +1,6 @@
 .home-hero-background-image {
   transform-origin: center;
-  animation: home-hero-ken-burns 35s ease-in-out infinite alternate;
+  animation: home-hero-ken-burns 38s ease-in-out infinite alternate;
   will-change: transform;
 }
 

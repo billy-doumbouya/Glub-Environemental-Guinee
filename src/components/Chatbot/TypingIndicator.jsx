@@ -1,6 +1,6 @@
 // src/components/chatbot/TypingIndicator.jsx
 import { motion } from 'framer-motion'
-import { Leaf } from 'lucide-react'
+import { AssistantPortrait } from './AssistantPortrait'
 
 export function TypingIndicator() {
   return (
@@ -12,8 +12,8 @@ export function TypingIndicator() {
       className="flex gap-2.5 items-end"
     >
       {/* Avatar */}
-      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center shrink-0 shadow-md">
-        <Leaf className="w-4 h-4 text-white" />
+      <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-md">
+        <AssistantPortrait className="w-full h-full" />
       </div>
 
       {/* Dots bubble */}

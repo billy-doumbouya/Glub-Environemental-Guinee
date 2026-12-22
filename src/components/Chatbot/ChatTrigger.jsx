@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
-import { AnimatedAvatar } from "./AnimatedAvatar";
+import { AssistantPortrait } from "./AssistantPortrait";
 
 const AUTO_SHOW_DELAY = 2500;
 const AUTO_HIDE_DELAY = 6000;
@@ -139,7 +139,7 @@ export function ChatTrigger({ isOpen, unread, onClick }) {
               transition={{ duration: 0.18 }}
               className="relative"
             >
-              <AnimatedAvatar className="w-9 h-9" />
+              <AssistantPortrait className="w-9 h-9 rounded-full" />
             </motion.span>
           )}
         </AnimatePresence>

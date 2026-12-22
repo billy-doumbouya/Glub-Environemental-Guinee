@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, RotateCcw, Send, Leaf, AlertCircle } from "lucide-react";
+import { X, RotateCcw, Send, AlertCircle } from "lucide-react";
 import { ChatMessage } from "./ChatMessage";
 import { TypingIndicator } from "./TypingIndicator";
 import { QuickReplies } from "./QuickReplies";
+import { AssistantPortrait } from "./AssistantPortrait";
 
 export function ChatWindow({
   messages,
@@ -68,8 +69,8 @@ export function ChatWindow({
           {/* Header */}
           <div className="bg-gradient-to-r from-green-700 to-green-900 px-5 py-4 flex items-center justify-between shrink-0 select-none">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/30">
-                <Leaf className="w-5 h-5 text-white" />
+              <div className="w-9 h-9 rounded-xl overflow-hidden border border-white/30 shadow-sm">
+                <AssistantPortrait className="w-full h-full" />
               </div>
               <div>
                 <p className="font-poppins font-bold text-white text-sm leading-tight">
