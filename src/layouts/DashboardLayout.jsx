@@ -40,6 +40,7 @@ const NAV_ITEMS = [
         icon: "ti-message-dots",
       },
       { path: "/admin/messages", label: "Messages", icon: "ti-mail" },
+      { path: "/admin/newsletter", label: "Newsletter", icon: "ti-mail-forward" },
       { path: "/admin/dons", label: "Dons", icon: "ti-coin" },
     ],
   },

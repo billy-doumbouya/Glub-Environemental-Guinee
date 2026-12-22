@@ -144,6 +144,16 @@ export const contactService = {
   remove: (id) => api.delete(`/api/contact/${id}`),
 };
 
+// ─── NEWSLETTER ──────────────────────────────────────────────────────────────
+export const newsletterService = {
+  subscribe: (email, consent) =>
+    api.post("/api/newsletter", { email, consent }),
+  getAllAdmin: () => api.get("/api/newsletter/admin"),
+  sendCampaign: (subject, message, recipientIds) =>
+    api.post("/api/newsletter/send", { subject, message, recipientIds }),
+  remove: (id) => api.delete(`/api/newsletter/${id}`),
+};
+
 // ─── DONATIONS ───────────────────────────────────────────────────────────────
 export const donationsService = {
   getAllAdmin: () => api.get("/api/donations/admin"),

@@ -1,11 +1,37 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Leaf, Mail, Phone, MapPin } from "lucide-react";
+import { Leaf, Mail, Phone, MapPin, Send } from "lucide-react";
 import { FaFacebook, FaInstagram, FaYoutube, FaTiktok } from "react-icons/fa";
 import { organization } from "../../data/organization";
 import { NAV_LINKS } from "../../constants";
+import { newsletterService } from "../../../api/services";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [newsletterStatus, setNewsletterStatus] = useState("idle");
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+
+  const subscribe = async (event) => {
+    event.preventDefault();
+    setNewsletterStatus("loading");
+    setNewsletterMessage("");
+
+    try {
+      const response = await newsletterService.subscribe(email, consent);
+      setNewsletterMessage(response.data.message);
+      setEmail("");
+      setConsent(false);
+      setNewsletterStatus("success");
+    } catch (error) {
+      setNewsletterMessage(
+        error.response?.data?.message ||
+          "L'inscription a échoué. Veuillez réessayer.",
+      );
+      setNewsletterStatus("error");
+    }
+  };
 
   return (
     <footer className="bg-green-950 text-white">
@@ -145,6 +171,73 @@ export function Footer() {
                 </a>
               </li>
             </ul>
+          </div>
+        </div>
+
+        <div className="mt-14 border-t border-white/10 pt-10">
+          <div className="max-w-2xl">
+            <h3 className="font-semibold text-white mb-2 font-poppins text-sm uppercase tracking-wider">
+              La newsletter du C.E.G
+            </h3>
+            <p className="text-gray-400 text-sm leading-relaxed mb-5">
+              Recevez nos actualités et les nouvelles de nos actions
+              environnementales.
+            </p>
+            <form onSubmit={subscribe} className="flex flex-col sm:flex-row gap-3">
+              <label htmlFor="footer-newsletter-email" className="sr-only">
+                Votre adresse email
+              </label>
+              <input
+                id="footer-newsletter-email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Votre adresse email"
+                disabled={newsletterStatus === "loading"}
+                className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-gray-400 outline-none transition focus:border-green-400 focus:ring-2 focus:ring-green-400/20 disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={newsletterStatus === "loading" || !consent}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {newsletterStatus === "loading" ? "Inscription…" : "S'inscrire"}
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
+            <label className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-gray-400">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+                disabled={newsletterStatus === "loading"}
+                required
+                className="mt-0.5 accent-green-500"
+              />
+              <span>
+                J'accepte de recevoir les actualités de l'ONG C.E.G. Je peux
+                demander le retrait de mon adresse par{" "}
+                <a
+                  href={`mailto:${organization.email}?subject=Demande%20de%20désinscription%20newsletter`}
+                  className="text-green-300 underline underline-offset-2 hover:text-green-200"
+                >
+                  email
+                </a>
+                .
+              </span>
+            </label>
+            <p
+              className={`mt-4 text-sm ${
+                newsletterStatus === "error" ? "text-red-300" : "text-green-300"
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              {newsletterMessage}
+            </p>
           </div>
         </div>
       </div>

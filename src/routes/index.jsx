@@ -26,6 +26,7 @@ import AdminDomainsPage from "../components/AdminPage/DomainsPage";
 import DonationsPage from "../components/AdminPage/DonationsPage";
 import AdminGalleryPage from "../components/AdminPage/GalleryPage";
 import MessagesPage from "../components/AdminPage/MessagesPage";
+import NewsletterPage from "../components/AdminPage/NewsletterPage";
 import AdminNewsPage from "../components/AdminPage/NewsPage";
 import AdminPartnersPage from "../components/AdminPage/PartnersPage";
 import AdminProjectsPage from "../components/AdminPage/ProjectsPage";
@@ -108,6 +109,14 @@ export const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <MessagesPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/admin/newsletter",
+    element: (
+      <ProtectedRoute>
+        <NewsletterPage />
       </ProtectedRoute>
     ),
   },
