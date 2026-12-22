@@ -245,7 +245,7 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-gray-500 text-sm text-center">
-            © {year} ONG Club Environnemental de Guinée — Agrément{" "}
+          &#169; {year} ONG Club Environnemental de Guinée — Agrément{" "}
             {organization.agreement}
           </p>
           <p className="text-gray-600 text-xs">

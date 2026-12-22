@@ -202,18 +202,21 @@ export function DashboardLayout({ children }) {
 
         {/* Topbar Desktop */}
         {!isMobile && (
-          <header className="fixed top-0 right-0 z-40 h-20 border-b border-green-100 bg-white/90 backdrop-blur-md shadow-[0_12px_30px_rgba(15,118,110,0.05)]" style={{ left: "230px", width: "calc(100% - 230px)" }}>
+          <header
+            className="fixed top-0 right-0 z-40 h-20 border-b border-white/10 bg-gradient-to-r from-[#0a2e1a] via-[#0d3d22] to-[#0f4c2a] shadow-[0_12px_30px_rgba(6,78,59,0.18)]"
+            style={{ left: "230px", width: "calc(100% - 230px)" }}
+          >
             <div className="flex h-full items-center justify-between gap-4 px-6 lg:px-8">
               <div className="flex min-w-0 items-center gap-3 text-sm">
-                <div className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-green-700">
-                  <span className="h-2 w-2 rounded-full bg-green-500 shadow-[0_0_0_4px_rgba(34,197,94,0.15)]" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-green-100">
+                  <span className="h-2 w-2 rounded-full bg-green-400 shadow-[0_0_0_4px_rgba(74,222,128,0.16)]" />
                   Admin
                 </div>
 
-                <div className="flex items-center gap-2 text-slate-400">
-                  <i className="ti ti-home text-[14px] text-green-700" aria-hidden="true" />
-                  <span className="text-slate-300">/</span>
-                  <span className="inline-flex items-center rounded-full border border-green-100 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-800">
+                <div className="flex items-center gap-2 text-white/45">
+                  <i className="ti ti-home text-[14px] text-green-300" aria-hidden="true" />
+                  <span>/</span>
+                  <span className="inline-flex items-center rounded-full border border-white/10 bg-white/8 px-2.5 py-1 text-xs font-medium text-white/85">
                     {currentLabel}
                   </span>
                 </div>
@@ -227,18 +230,19 @@ export function DashboardLayout({ children }) {
                   messages={messages}
                   donations={donations}
                   className="shrink-0"
+                  tone="dark"
                 />
 
                 <Link
                   to="/admin/apparence/backgrounds"
-                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-green-200 bg-gradient-to-br from-[#f0fdf4] to-white text-green-700 shadow-sm transition-all duration-200 hover:translate-y-[-1px] hover:shadow-md"
+                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/12 bg-white/10 text-white/85 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/15"
                   aria-label="Réglages"
                 >
                   <i className="ti ti-settings text-[16px]" aria-hidden="true" />
                 </Link>
 
-                <div className="flex items-center gap-3 rounded-2xl border border-green-100 bg-gradient-to-r from-[#f0fdf4] via-white to-[#f8fafc] px-3 py-2 shadow-sm">
-                  <div className="h-10 w-10 overflow-hidden rounded-xl border border-green-200 bg-green-100 shadow-inner">
+                <div className="flex items-center gap-3 rounded-2xl border border-white/12 bg-white/8 px-3 py-2 shadow-sm">
+                  <div className="h-10 w-10 overflow-hidden rounded-xl border border-white/20 bg-white/10 shadow-inner">
                     <img
                       src="/admin.jpg"
                       alt="admin"
@@ -247,10 +251,10 @@ export function DashboardLayout({ children }) {
                   </div>
 
                   <div className="text-left leading-tight">
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-green-700">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-green-300">
                       Admin
                     </span>
-                    <span className="block text-sm font-semibold text-slate-800">
+                    <span className="block text-sm font-semibold text-[#f0fdf4]">
                       M. Koly Doré
                     </span>
                   </div>

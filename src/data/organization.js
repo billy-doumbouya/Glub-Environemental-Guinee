@@ -7,7 +7,7 @@ export const organization = {
   headquarters:
     "Km 66/Maléah Centre I/Préfecture de Forécariah, République de Guinée",
   phones: ["(+224) 612 41 34 24", "(+224) 660 70 60 70"],
-  email: "contact@clubenvironnementaldeguinee.org",
+  email: "clubenvironnementaldeguinee@gmail.com",
   coordinates: { lat: 9.4295, lng: -13.0827 },
   vision:
     "ONG C.E.G vise à centrer la préservation et la conservation de l'environnement, la promotion du développement durable et l'amélioration des conditions de vie des populations tout en respectant les limites agroécologiques à travers la participation des parties prenantes.",

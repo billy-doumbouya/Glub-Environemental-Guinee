@@ -8,18 +8,28 @@ export function NotificationDropdown({
   messages,
   donations,
   className = "",
+  tone = "light",
 }) {
+  const buttonClassName =
+    tone === "dark"
+      ? "w-11 h-11 rounded-2xl bg-white/10 border border-white/12 shadow-sm flex items-center justify-center cursor-pointer text-white/85 text-[16px] hover:bg-white/15 transition-all duration-200 hover:shadow-md"
+      : "w-11 h-11 rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-white border border-green-200/80 shadow-sm flex items-center justify-center cursor-pointer text-green-700 text-[16px] hover:bg-green-50 transition-all duration-200 hover:shadow-md";
+
   return (
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen((o) => !o)}
-        className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#f0fdf4] to-white border border-green-200/80 shadow-sm flex items-center justify-center cursor-pointer text-green-700 text-[16px] hover:bg-green-50 transition-all duration-200 hover:shadow-md"
+        className={buttonClassName}
       >
         <i className="ti ti-bell" aria-hidden="true" />
       </button>
 
       {total > 0 && (
-        <div className="w-2.5 h-2.5 rounded-full bg-amber-400 absolute top-1.5 right-2 border-2 border-white shadow-[0_0_0_3px_rgba(251,191,36,0.2)]" />
+        <div
+          className={`w-2.5 h-2.5 rounded-full bg-amber-400 absolute top-1.5 right-2 border-2 shadow-[0_0_0_3px_rgba(251,191,36,0.2)] ${
+            tone === "dark" ? "border-[#0d3d22]" : "border-white"
+          }`}
+        />
       )}
 
       {isOpen && (

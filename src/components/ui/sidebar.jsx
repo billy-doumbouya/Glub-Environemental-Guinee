@@ -32,7 +32,7 @@ export function Sidebar({
       }`}
     >
       {/* Logo Container */}
-      <div className="p-[18px_14px_16px] border-b border-white/8 flex items-center justify-between gap-2.5">
+      <div className="h-20 px-[14px] border-b border-white/8 flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <div className="w-[38px] h-[38px] rounded-[11px] flex-shrink-0 bg-gradient-to-br from-green-600 to-green-700 border border-green-400/30 flex items-center justify-center font-extrabold text-white shadow-[0_0_14px_rgba(34,197,94,0.2)] overflow-hidden">
             <img
